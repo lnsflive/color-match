@@ -8,8 +8,8 @@ A standalone browser recreation of my original Unity game. The wheel, branding a
 
 - Start a game, then tap the wheel or Match button to lock the first color.
 - Wait for that same color before tapping again. Names accompany the colors.
-- Use Space/Enter, mouse or touch. Press P to pause or resume.
-- Pause holds the current color and remaining interval. A hidden tab pauses automatically.
+- Use Space/Enter, mouse or touch.
+- Rounds cannot be paused. Switching tabs or hiding the page ends the active round; returning never resumes a frozen color.
 - Sound can be muted. Reduced-motion preferences remove wheel transitions.
 
 [Play Color Match](https://jaimegonzalezjr.com/games/colormatch/)
@@ -37,4 +37,4 @@ npm run test:e2e
 
 The C# controller is preserved in `reference/spinController.cs`; `reference/rules.json` records values verified against the original Unity scene. The palette has eight colors, while the wheel has nine sectors. The initial interval is 1000ms and drops by 82ms per match. A cycle avoids the last three colors. Matching clears that history but does not reset the pending timer, so the next sector waits for the next tick. The browser version preserves these rules and stops cleanly at nine matches.
 
-The game-state module is independent of the SVG renderer and clock. Node tests cover locking, color history, failure, winning, speed and pause. Browser tests exercise actual controls, complete win/loss runs, remaining-time preservation, reduced motion, phone layout and the absence of external service requests. Browser tests use controlled clocks and a deterministic random fixture.
+The game-state module is independent of the SVG renderer and clock. Node tests cover locking, color history, failure, winning, speed and interruptions. Browser tests exercise actual controls, complete win/loss runs, pending-timer preservation, interrupted rounds, reduced motion, phone layout and the absence of external service requests. Browser tests use controlled clocks and a deterministic random fixture.

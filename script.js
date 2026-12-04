@@ -1,11 +1,9 @@
-import { palette } from './src/palette.js?v=1.0.0';
-import { initialState, start, cycle, match, pause, resume, interval, segmentCount } from './src/game.js?v=1.0.0';
+import { palette } from './src/palette.js?v=1.1.0';
+import { initialState, start, cycle, match, interrupt, interval, segmentCount } from './src/game.js?v=1.1.0';
 const $ = id => document.getElementById(id);
 const svgNS = 'http://www.w3.org/2000/svg';
 let state = initialState();
 let timer = null;
-let deadline = 0;
-let remaining = 1000;
 let sound = true;
 let audio;
 const voices = new Set();
@@ -55,7 +53,6 @@ function stopSound() {
 }
 function cancelTimer() { if (timer !== null) clearTimeout(timer); timer = null; }
 function schedule(delay) {
-  deadline = performance.now() + delay;
   timer = setTimeout(() => {
     timer = null;
     if (state.phase !== 'playing') return;
@@ -70,9 +67,8 @@ function startGame() {
   stopSound();
   unlockAudio();
   state = start(palette.length);
-  remaining = interval(0);
   render();
-  schedule(remaining);
+  schedule(interval(0));
 }
 function attemptMatch() {
   if (state.phase !== 'playing') return;
@@ -85,17 +81,15 @@ function attemptMatch() {
   } else note(660, 0, 0.1);
   render();
 }
-function togglePause() {
-  if (state.phase === 'playing') {
-    remaining = Math.max(0, deadline - performance.now());
-    cancelTimer(); stopSound(); state = pause(state); render();
-  } else if (state.phase === 'paused') {
-    unlockAudio(); state = resume(state); render(); schedule(remaining);
-  }
+function interruptGame() {
+  if (state.phase !== 'playing') return;
+  cancelTimer();
+  stopSound();
+  state = interrupt(state);
+  render();
 }
 function action() {
   if (state.phase === 'playing') attemptMatch();
-  else if (state.phase === 'paused') togglePause();
   else startGame();
 }
 function render() {
@@ -115,31 +109,28 @@ function render() {
   });
   $('sectors').style.transform = `rotate(${-40 * state.completed}deg)`;
   $('wheel').disabled = state.phase !== 'playing';
-  $('pause').disabled = !['playing', 'paused'].includes(state.phase);
-  $('pause').textContent = state.phase === 'paused' ? 'Resume' : 'Pause';
   $('restart').disabled = state.phase === 'idle';
-  const label = state.phase === 'idle' ? 'Start game' : ['won', 'lost'].includes(state.phase) ? 'Play again' : state.phase === 'paused' ? 'Resume game' : target ? `Match ${target.name}` : 'Lock this color';
+  const label = state.phase === 'idle' ? 'Start game' : ['won', 'lost', 'interrupted'].includes(state.phase) ? 'Play again' : target ? `Match ${target.name}` : 'Lock this color';
   $('action').replaceChildren(document.createTextNode(label));
   const arrow = document.createElement('span'); arrow.setAttribute('aria-hidden', 'true'); arrow.textContent = '↗'; $('action').append(arrow);
   $('wheel').setAttribute('aria-label', target ? `Match ${target.name}` : 'Lock this color');
   const status = {
     idle: ['A little patience. A little timing.', 'Your first tap chooses the color you will match.'],
     playing: target ? [`${state.completed} of 9 matched.`, `Wait for ${target.name}, then tap. Each match makes it faster.`] : ['Pick your color.', 'Tap when you see a color you want to keep.'],
-    paused: ['Paused. Take your time.', 'Your color and remaining time are held. Resume when ready.'],
+    interrupted: ['Round interrupted.', 'Switching away ends the round. Start again to keep the timing fair.'],
     won: ['You filled the wheel!', 'All nine sectors matched. Ready for another color?'],
     lost: ['Not this time.', `${state.completed} of 9 matched. ${current ? `You tapped ${current.name}.` : 'The next sector had not changed color yet.'}`]
   }[state.phase];
   $('status').textContent = status[0]; $('detail').textContent = status[1];
   $('step-count').textContent = state.phase === 'idle' ? 'NINE SECTORS' : `${state.completed} / 9 MATCHED`;
   $('tempo').textContent = state.phase === 'idle' ? 'START AT YOUR OWN PACE' : `${(interval(Math.min(state.completed, 8)) / 1000).toFixed(2)}s COLOR INTERVAL`;
-  $('result').hidden = !['won', 'lost'].includes(state.phase);
+  $('result').hidden = !['won', 'lost', 'interrupted'].includes(state.phase);
   $('result-eyebrow').textContent = state.phase === 'won' ? 'NINE FOR NINE' : 'RUN FINISHED';
-  $('result-title').textContent = state.phase === 'won' ? 'Perfect match.' : 'Try another round.';
-  $('result-copy').textContent = state.phase === 'won' ? 'One color. All nine sectors. You kept your rhythm.' : `${state.completed} of 9 matched. Your color was ${target?.name || 'not locked yet'}.`;
+  $('result-title').textContent = state.phase === 'won' ? 'Perfect match.' : state.phase === 'interrupted' ? 'Round interrupted.' : 'Try another round.';
+  $('result-copy').textContent = state.phase === 'won' ? 'One color. All nine sectors. You kept your rhythm.' : state.phase === 'interrupted' ? 'Switching away ends the round. Start a new round when you are ready.' : `${state.completed} of 9 matched. Your color was ${target?.name || 'not locked yet'}.`;
 }
 $('action').addEventListener('click', action);
 $('wheel').addEventListener('click', attemptMatch);
-$('pause').addEventListener('click', togglePause);
 $('restart').addEventListener('click', startGame);
 $('sound').addEventListener('click', () => { sound = !sound; if (!sound) stopSound(); else unlockAudio(); $('sound').textContent = sound ? 'Sound on' : 'Sound off'; $('sound').setAttribute('aria-pressed', String(sound)); });
 document.addEventListener('keydown', event => {
@@ -148,9 +139,8 @@ document.addEventListener('keydown', event => {
     return;
   }
   if (event.altKey || event.ctrlKey || event.metaKey) return;
-  if (event.code === 'KeyP') { event.preventDefault(); togglePause(); return; }
   if (!['Space', 'Enter'].includes(event.code) || event.target.closest?.('button, input, select, textarea, a')) return;
   event.preventDefault(); action();
 });
-document.addEventListener('visibilitychange', () => { if (document.hidden && state.phase === 'playing') togglePause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) interruptGame(); });
 render();

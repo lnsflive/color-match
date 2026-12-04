@@ -19,5 +19,4 @@ export function match(state) {
   const completed = state.completed + 1;
   return { ...state, target: state.target ?? state.active, completed, active: null, history: [], phase: completed === segmentCount ? 'won' : 'playing' };
 }
-export function pause(state) { return state.phase === 'playing' ? { ...state, phase: 'paused' } : state; }
-export function resume(state) { return state.phase === 'paused' ? { ...state, phase: 'playing' } : state; }
+export function interrupt(state) { return state.phase === 'playing' ? { ...state, phase: 'interrupted' } : state; }
