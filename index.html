@@ -6,41 +6,47 @@
   <meta name="theme-color" content="#131516">
   <meta name="description" content="Lock a color, then catch it again as the wheel gets faster. Nine matches to win. Play Color Match with touch, mouse or keyboard.">
   <title>Color Match · Catch your color</title>
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=1.1.0">
-  <link rel="stylesheet" href="style.css?v=1.1.0">
-  <script type="module" src="script.js?v=1.1.0"></script>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=1.2.0">
+  <link rel="stylesheet" href="style.css?v=1.2.0">
+  <script type="module" src="script.js?v=1.2.0"></script>
 </head>
 <body>
   <main class="game-shell">
     <header class="masthead">
-      <a class="wordmark" href="./" aria-label="Color Match home"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#131516"/><path d="M23.11 7.57A26 26 0 0 1 40.89 7.57L35.76 21.66A11 11 0 0 0 28.24 21.66Z" fill="#ff0000" stroke="#131516" stroke-width="1.2"/><path d="M40.89 7.57A26 26 0 0 1 54.52 19.00L41.53 26.50A11 11 0 0 0 35.76 21.66Z" fill="#00ff00" stroke="#131516" stroke-width="1.2"/><path d="M54.52 19.00A26 26 0 0 1 57.61 36.51L42.83 33.91A11 11 0 0 0 41.53 26.50Z" fill="#0000ff" stroke="#131516" stroke-width="1.2"/><path d="M57.61 36.51A26 26 0 0 1 48.71 51.92L39.07 40.43A11 11 0 0 0 42.83 33.91Z" fill="#ffff00" stroke="#131516" stroke-width="1.2"/><path d="M48.71 51.92A26 26 0 0 1 32.00 58.00L32.00 43.00A11 11 0 0 0 39.07 40.43Z" fill="#00ffff" stroke="#131516" stroke-width="1.2"/><path d="M32.00 58.00A26 26 0 0 1 15.29 51.92L24.93 40.43A11 11 0 0 0 32.00 43.00Z" fill="#ff00ff" stroke="#131516" stroke-width="1.2"/><path d="M15.29 51.92A26 26 0 0 1 6.39 36.51L21.17 33.91A11 11 0 0 0 24.93 40.43Z" fill="#ff9300" stroke="#131516" stroke-width="1.2"/><path d="M6.39 36.51A26 26 0 0 1 9.48 19.00L22.47 26.50A11 11 0 0 0 21.17 33.91Z" fill="#4f1889" stroke="#131516" stroke-width="1.2"/><path d="M9.48 19.00A26 26 0 0 1 23.11 7.57L28.24 21.66A11 11 0 0 0 22.47 26.50Z" fill="#424945" stroke="#131516" stroke-width="1.2"/></svg><span>color match</span></a>
-      <div class="header-controls"><button id="sound" type="button" aria-pressed="true">Sound on</button><button id="restart" type="button" disabled>Restart</button></div>
+      <a class="wordmark" href="./" aria-label="Color Match home"><span>color match</span></a>
+      <div class="header-controls"><button id="help" type="button" title="Opening instructions ends an active round" aria-label="Help: How to play">Help</button><button id="sound" type="button" aria-pressed="true">Sound on</button><button id="restart" type="button" disabled>Restart</button></div>
     </header>
-    <div class="game-layout">
-      <section class="instructions" aria-labelledby="game-title">
-        <p class="eyebrow">ONE COLOR / NINE MATCHES</p>
-        <h1 id="game-title">Fill the <span>wheel.</span></h1>
-        <p class="description">Lock a color. Wait for it to come around. <br>Tap to match. Keep your rhythm.</p>
-        <div class="color-readouts">
-          <div class="color-card"><span class="card-label">YOUR COLOR</span><div class="color-value"><span id="target-swatch" class="swatch"></span><strong id="target-color">Pick on first tap</strong></div></div>
-          <div class="color-card current-card"><span class="card-label">CURRENT COLOR</span><div class="color-value"><span id="current-swatch" class="swatch"></span><strong id="current-color">Ready to play</strong></div></div>
-        </div>
-        <button id="action" class="primary" type="button">Start game <span aria-hidden="true">↗</span></button>
-        <p class="input-hint">Tap the wheel or press <kbd>Space</kbd> to match. Keep this tab visible during a round.</p>
-        <div class="status" role="status" aria-live="polite" aria-atomic="true"><p id="status">A little patience. A little timing.</p><p id="detail">Your first tap chooses the color you will match.</p></div>
-      </section>
-      <section class="play-area" aria-label="Color wheel game">
+    <h1 class="sr-only">Color Match</h1>
+    <section class="game-layout" aria-label="Color wheel game">
+      <svg class="side-handle left-handle" viewBox="0 0 80 440" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L70 70V370L0 440Z"/></svg>
+      <svg class="side-handle right-handle" viewBox="0 0 80 440" preserveAspectRatio="none" aria-hidden="true"><path d="M80 0L10 70V370L80 440Z"/></svg>
+      <div class="play-area">
         <div class="wheel-stage">
           <div class="pointer" aria-hidden="true"><span>ACTIVE SECTOR</span><svg viewBox="0 0 22 14"><path d="M2 2h18L11 12Z" fill="currentColor"/></svg></div>
           <button id="wheel" class="wheel-button" type="button" aria-label="Match the current color" aria-describedby="target-color current-color" disabled>
-            <svg viewBox="0 0 440 440" aria-hidden="true"><circle class="outer-rim" cx="220" cy="220" r="207"/><g id="sectors"></g><circle class="hub-ring" cx="220" cy="220" r="69"/><circle class="hub" cx="220" cy="220" r="59"/><text x="220" y="202" class="hub-label">MATCHED</text><text x="220" y="242" id="progress" class="hub-number">0<tspan class="hub-total"> / 9</tspan></text><circle id="target-dot" cx="220" cy="263" r="4"/></svg>
+            <svg viewBox="0 0 440 440" aria-hidden="true"><circle class="outer-rim" cx="220" cy="220" r="207"/><g id="sectors"></g><circle class="hub-ring" cx="220" cy="220" r="69"/><circle class="hub" cx="220" cy="220" r="59"/><text x="220" y="202" class="hub-label">MATCHED</text><text x="220" y="242" id="progress" class="hub-number">0<tspan class="hub-total"> / 9</tspan></text><text x="220" y="283" id="hub-target" class="hub-target">PICK A COLOR</text><circle id="target-dot" cx="220" cy="263" r="4"/></svg>
           </button>
           <div id="result" class="result-card" hidden><p class="eyebrow" id="result-eyebrow">RUN FINISHED</p><h2 id="result-title">Try again</h2><p id="result-copy"></p></div>
+          <div id="ready" class="ready-card"><p class="eyebrow">ONE COLOR / NINE MATCHES</p><h2>Fill the wheel.</h2><p>Lock a color. Catch it again.<br>Match all nine to win.</p></div>
         </div>
         <p class="wheel-caption"><span id="step-count">NINE SECTORS</span><span id="tempo">START AT YOUR OWN PACE</span></p>
-      </section>
-    </div>
-    <footer><span>MADE BY JAIME GONZALEZ</span><span>CLICK. MATCH. KEEP GOING.</span></footer>
+      </div>
+    </section>
+    <section class="player-hud" aria-label="Game controls">
+      <div class="color-readouts">
+        <div class="color-card"><span class="card-label">YOUR COLOR</span><span id="target-swatch" class="swatch"></span><strong id="target-color">Pick on first tap</strong></div>
+        <div class="color-card"><span class="card-label">CURRENT COLOR</span><span id="current-swatch" class="swatch"></span><strong id="current-color">Ready to play</strong></div>
+      </div>
+      <button id="action" class="primary" type="button">Start game <span aria-hidden="true">↗</span></button>
+      <div class="status" role="status" aria-live="polite" aria-atomic="true"><p id="status">A little patience. A little timing.</p><p id="detail">Your first tap chooses the color you will match.</p></div>
+    </section>
+    <dialog id="instructions" aria-labelledby="instructions-title">
+      <h2 id="instructions-title">How to play</h2>
+      <p>Tap Start game, then tap the wheel or Match button to lock your first color. Wait for the active sector to show that color again before tapping.</p>
+      <p>The side handles follow the current color. Your target stays in the wheel’s center and completed sectors. Each match turns the wheel and makes the colors faster. Fill all nine sectors to win.</p>
+      <p>Use mouse, touch, Space or Enter. A wrong tap ends the round. Rounds cannot be paused; switching away ends the active round.</p>
+      <form method="dialog"><button class="primary" type="submit">Got it</button></form>
+    </dialog>
   </main>
 </body>
 </html>

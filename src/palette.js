@@ -9,7 +9,7 @@ export const palette = [
   },
   {
     "name": "Blue",
-    "hex": "#0000ff"
+    "hex": "#5588ff"
   },
   {
     "name": "Yellow",
@@ -29,6 +29,6 @@ export const palette = [
   },
   {
     "name": "Purple",
-    "hex": "#4f1889"
+    "hex": "#b580ff"
   }
 ];

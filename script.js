@@ -1,5 +1,5 @@
-import { palette } from './src/palette.js?v=1.1.0';
-import { initialState, start, cycle, match, interrupt, interval, segmentCount } from './src/game.js?v=1.1.0';
+import { palette } from './src/palette.js?v=1.2.0';
+import { initialState, start, cycle, match, interrupt, interval, segmentCount } from './src/game.js?v=1.2.0';
 const $ = id => document.getElementById(id);
 const svgNS = 'http://www.w3.org/2000/svg';
 let state = initialState();
@@ -101,6 +101,9 @@ function render() {
   $('target-swatch').style.background = target?.hex || '#454b48';
   $('current-swatch').style.background = current?.hex || '#454b48';
   $('target-dot').style.fill = target?.hex || '#697465';
+  $('hub-target').textContent = target?.name.toUpperCase() || 'PICK A COLOR';
+  document.documentElement.style.setProperty('--live-color', current?.hex || target?.hex || palette[7].hex);
+  $('ready').hidden = state.phase !== 'idle';
   $('progress').replaceChildren(document.createTextNode(String(state.completed)));
   const total = document.createElementNS(svgNS, 'tspan'); total.setAttribute('class', 'hub-total'); total.textContent = ' / 9'; $('progress').append(total);
   paths.forEach((path, index) => {
@@ -129,6 +132,7 @@ function render() {
   $('result-title').textContent = state.phase === 'won' ? 'Perfect match.' : state.phase === 'interrupted' ? 'Round interrupted.' : 'Try another round.';
   $('result-copy').textContent = state.phase === 'won' ? 'One color. All nine sectors. You kept your rhythm.' : state.phase === 'interrupted' ? 'Switching away ends the round. Start a new round when you are ready.' : `${state.completed} of 9 matched. Your color was ${target?.name || 'not locked yet'}.`;
 }
+$('help').addEventListener('click', () => { interruptGame(); $('instructions').showModal(); });
 $('action').addEventListener('click', action);
 $('wheel').addEventListener('click', attemptMatch);
 $('restart').addEventListener('click', startGame);
@@ -138,7 +142,7 @@ document.addEventListener('keydown', event => {
     if (['Space', 'Enter'].includes(event.code) && event.target.closest?.('button')) event.preventDefault();
     return;
   }
-  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  if ($('instructions').open || event.altKey || event.ctrlKey || event.metaKey) return;
   if (!['Space', 'Enter'].includes(event.code) || event.target.closest?.('button, input, select, textarea, a')) return;
   event.preventDefault(); action();
 });

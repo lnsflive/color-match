@@ -22,6 +22,12 @@ test('interrupting a live round ends it permanently, while other phases are unch
  const playing=match(start(8,()=>0));const stopped=interrupt(playing);assert.equal(stopped.phase,'interrupted');assert.equal(match(stopped),stopped);assert.equal(cycle(stopped,8),stopped);assert.equal(interrupt(stopped),stopped);assert.equal(stopped.completed,1);assert.equal(stopped.target,playing.target);
  for(const phase of ['idle','lost','won']){const state={...initialState(),phase};assert.equal(interrupt(state),state);}
 });
-test('intervals and palette match the original Unity reference',()=>{
- assert.equal(interval(0),1000);assert.equal(interval(8),344);assert.equal(palette.length,8);assert.equal(palette[6].hex,'#ff9300');assert.equal(palette[7].hex,'#4f1889');
+test('intervals and color identities preserve the original Unity rules',()=>{
+ assert.equal(interval(0),1000);assert.equal(interval(8),344);assert.equal(palette.length,8);assert.equal(palette[6].hex,'#ff9300');assert.equal(palette[7].name,'Purple');
+});
+
+test('all game colors remain visible against the dark game background',()=>{
+ const luminance=hex=>hex.slice(1).match(/../g).map(c=>parseInt(c,16)/255).map(c=>c<=0.04045?c/12.92:((c+0.055)/1.055)**2.4).reduce((sum,c,i)=>sum+c*[0.2126,0.7152,0.0722][i],0);
+ const background=luminance('#131516');
+ for(const color of palette)assert((luminance(color.hex)+0.05)/(background+0.05)>=4.5,`${color.name} is too dark`);
 });

@@ -72,7 +72,7 @@ test('phone gameplay fits the action and color labels without horizontal overflo
  await page.getByRole('button',{name:'Start game',exact:true}).click();
  await expect(page.locator('#wheel')).toBeInViewport();await expect(page.locator('#action')).toBeInViewport();await expect(page.locator('#target-color')).toBeInViewport();await expect(page.locator('#current-color')).toBeInViewport();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);expect(external).toEqual([]);
- expect(await page.locator('img,canvas,iframe').count()).toBe(0);expect(await page.evaluate(()=>localStorage.length)).toBe(0);
+ expect(await page.locator('img,canvas,iframe').count()).toBe(0);await expect(page.locator('link[rel=icon]')).toHaveAttribute('href',/^favicon\.svg\?/);expect(await page.evaluate(()=>localStorage.length)).toBe(0);
 });
 
 test('hiding a live round ends it and returning cannot resume a frozen color',async({page})=>{
@@ -90,4 +90,32 @@ test('visibility changes do not disturb idle or completed rounds',async({page})=
  await expect(page.locator('body')).toHaveAttribute('data-phase','idle');
  await page.locator('#action').click();await page.locator('#wheel').click();await page.locator('#wheel').click();await expect(page.locator('body')).toHaveAttribute('data-phase','lost');
  await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));});await expect(page.locator('body')).toHaveAttribute('data-phase','lost');
+});
+
+for(const viewport of [{width:1440,height:1000},{width:390,height:844},{width:320,height:568},{width:844,height:390}]){
+ test(`ready screen and gameplay fit ${viewport.width}x${viewport.height} without scrolling`,async({page})=>{
+  await page.setViewportSize(viewport);await setup(page);
+  for(const phase of ['idle','playing']){
+   if(phase==='playing')await page.locator('#action').click();
+   await expect(page.locator('#wheel')).toBeInViewport({ratio:1});await expect(page.locator('#action')).toBeInViewport({ratio:1});await expect(page.locator('.masthead')).toBeInViewport({ratio:1});
+   const dimensions=await page.evaluate(()=>({width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight,x:window.scrollX,y:window.scrollY}));
+   expect(dimensions).toEqual({width:viewport.width,height:viewport.height,x:0,y:0});
+  }
+ });
+}
+test('side handles follow the live color while the hub preserves the target',async({page})=>{
+ await setup(page);await page.locator('#action').click();
+ const fill=()=>page.locator('.left-handle path').evaluate(el=>getComputedStyle(el).fill);
+ expect(await fill()).toBe('rgb(255, 0, 0)');await page.locator('#wheel').click();await expect(page.locator('#hub-target')).toHaveText('RED');
+ await page.clock.runFor(1000);expect(await fill()).toBe('rgb(255, 0, 0)');
+ await page.clock.runFor(918);expect(await fill()).toBe('rgb(0, 255, 0)');await expect(page.locator('#hub-target')).toHaveText('RED');
+ const positions=await page.locator('.side-handle').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,width:r.width};}));
+ expect(positions[0].x).toBe(0);expect(positions[1].x+positions[1].width).toBe(await page.evaluate(()=>innerWidth));
+});
+test('instructions open as a modal without freezing an active round',async({page})=>{
+ await setup(page);await page.locator('#action').click();await page.locator('#wheel').click();await page.locator('#help').click();
+ await expect(page.locator('#instructions')).toBeVisible();await expect(page.locator('body')).toHaveAttribute('data-phase','interrupted');
+ await page.keyboard.press('Space');await expect(page.locator('body')).toHaveAttribute('data-phase','interrupted');
+ await page.keyboard.press('Escape');await expect(page.locator('#instructions')).not.toBeVisible();await expect(page.locator('#help')).toBeFocused();
+ await page.locator('#action').click();await expect(page.locator('#progress')).toHaveText('0 / 9');
 });
