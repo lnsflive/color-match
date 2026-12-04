@@ -46,3 +46,7 @@ npm run test:e2e
 The C# controller is preserved in `reference/spinController.cs`; `reference/rules.json` records values verified against the original Unity scene. The palette has eight colors, while the wheel has nine sectors. The original RGB values remain in the reference file; the browser presentation lightens purple and blue so every game color reaches at least 4.5:1 contrast against its dark background. The initial interval is 1000ms and drops by 82ms per match. A cycle avoids the last three colors. Matching clears that history but does not reset the pending timer, so the next sector waits for the next tick. The browser version preserves these rules and stops cleanly at nine matches.
 
 The game-state module is independent of the SVG renderer and clock. Node tests cover locking, color history, failure, winning, speed and interruptions. Browser tests exercise actual controls, complete win/loss runs, pending-timer preservation, interrupted rounds, reduced motion, viewport fit, side-handle color feedback, instructions and the absence of external service requests. Browser tests use controlled clocks and a deterministic random fixture.
+
+## Cover artwork
+
+[Project cover artwork and provenance](docs/cover-art/README.md). Gameplay and application screenshots remain separate from the illustrated cover.
