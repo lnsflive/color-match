@@ -1,0 +1,15 @@
+{
+  "name": "color-match",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "test": "node --test test/*.test.js",
+    "test:e2e": "playwright test",
+    "icons": "node scripts/generate-icon.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.62.0"
+  }
+}
