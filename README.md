@@ -34,7 +34,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-`npm run icons` generates a compact SVG favicon using the game’s wheel, side handles and purple color. The header uses a simple text wordmark.
+`npm run icons` generates a simplified wheel favicon with broad lime and cyan arcs for readability at tab-icon sizes. The header uses a simple text wordmark.
 
 ## Original mechanics
 
