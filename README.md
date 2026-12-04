@@ -2,6 +2,13 @@
 
 Lock a color, then tap when the active sector matches it. Each success turns the wheel and makes the colors change faster. Match all nine sectors to win; a wrong tap ends the run.
 
+<p align="center">
+  <a href="screenshots/gameplay-desktop.png"><img src="screenshots/gameplay-desktop.png" width="75%" alt="Desktop gameplay with four purple sectors matched and blue side color guides"></a>
+  <a href="screenshots/gameplay-phone.png"><img src="screenshots/gameplay-phone.png" width="22%" alt="Phone gameplay with three cyan sectors matched and orange side color guides"></a>
+</p>
+
+[Play Color Match](https://jaimegonzalezjr.com/games/colormatch/)
+
 A standalone browser recreation of my original Unity game. The wheel, side handles, favicon and interface use SVG/CSS. Sound effects are generated with Web Audio. The runtime requires about 22KB before compression, with no raster images, game engine download, external dependencies or account services. There is no login, leaderboard, high-score system or saved game data.
 
 ## Play
@@ -14,8 +21,6 @@ A standalone browser recreation of my original Unity game. The wheel, side handl
 - The wheel and current-color side handles fill the available viewport. Ready and playing screens fit without scrolling on desktop and phones.
 - Your locked target stays named inside the hub. Side handles show the current changing color.
 - How to play opens instructions in a dialog. Opening it during play ends the round.
-
-[Play Color Match](https://jaimegonzalezjr.com/games/colormatch/)
 
 ## Run and test
 
