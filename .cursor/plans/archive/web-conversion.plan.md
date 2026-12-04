@@ -16,7 +16,7 @@ todos:
     status: completed
   - id: deliver
     content: "Publish source, preserve the Unity build and deploy the browser game"
-    status: in_progress
+    status: completed
 isProject: true
 ---
 
@@ -24,9 +24,13 @@ isProject: true
 
 Recreate the nine-sector timing game with a small SVG runtime.
 
+## Outcome
+
+The public browser game is deployed at the original Color Match URL, with the Unity version preserved at a separate archive URL. Source is published in lnsflive/color-match. Six rules tests and fifteen browser tests pass in GitHub CI. Live phone gameplay completed all nine sectors without page errors. Real gameplay captures remain staged outside the public repository for owner review.
+
 ## Current state
 
-2026-12-04, initial main branch. The game is implemented and independently reviewed. Six rules tests and fifteen browser tests pass. Real gameplay captures are staged for owner review. The deliver todo covers source publication and deployment.
+2026-12-04, main at 46f9265. Source and the live static game are deployed. Independent review and GitHub CI pass. Real gameplay captures are staged for owner review; no new screenshots were published.
 
 ## Scope
 
